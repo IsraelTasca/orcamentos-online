@@ -241,7 +241,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
         {/* CABEÇALHO */}
         <header
           style={{
-            padding: "34px 32px",
+            padding: "20px 32px",
             background: "linear-gradient(135deg, #ffffff 0%, #f4f7fb 100%)",
             borderBottom: "1px solid #e5eaf1",
           }}
@@ -255,41 +255,63 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
               flexWrap: "wrap",
             }}
           >
-            <div>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: "13px",
-                  fontWeight: "bold",
-                  color: "#6b7280",
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                }}
-              >
-                Empresa
-              </p>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "16px",
+                minWidth: 0,
+              }}
+            >
+              {orcamento.empresa.logo_url && (
+                <img
+                  src={orcamento.empresa.logo_url}
+                  alt={`Logo ${orcamento.empresa.nome}`}
+                  style={{
+                    width: "120px",
+                    height: "120px",
+                    objectFit: "contain",
+                    flexShrink: 0,
+                  }}
+                />
+              )}
 
-              <h1
-                style={{
-                  margin: "6px 0 0",
-                  fontSize: "30px",
-                  lineHeight: 1.2,
-                  color: "#16345f",
-                  fontWeight: 800,
-                }}
-              >
-                {orcamento.empresa.nome}
-              </h1>
+              <div style={{ minWidth: 0 }}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "13px",
+                    fontWeight: "bold",
+                    color: "#6b7280",
+                    textTransform: "uppercase",
+                    letterSpacing: "1px",
+                  }}
+                >
+                  Empresa
+                </p>
 
-              <p
-                style={{
-                  margin: "8px 0 0",
-                  color: "#6b7280",
-                  fontSize: "14px",
-                }}
-              >
-                Orçamento comercial
-              </p>
+                <h1
+                  style={{
+                    margin: "4px 0 0",
+                    fontSize: "30px",
+                    lineHeight: 1.2,
+                    color: "#16345f",
+                    fontWeight: 800,
+                  }}
+                >
+                  {orcamento.empresa.nome}
+                </h1>
+
+                <p
+                  style={{
+                    margin: "4px 0 0",
+                    color: "#6b7280",
+                    fontSize: "14px",
+                  }}
+                >
+                  Orçamento comercial
+                </p>
+              </div>
             </div>
 
             <div style={{ textAlign: "right" }}>
@@ -325,7 +347,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
         {/* DADOS PRINCIPAIS */}
         <section
           style={{
-            padding: "26px 32px",
+            padding: "18px 32px",
             borderBottom: "1px solid #e5eaf1",
           }}
         >
@@ -342,7 +364,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                 background: "#f9fafb",
                 border: "1px solid #e5e7eb",
                 borderRadius: "10px",
-                padding: "16px",
+                padding: "12px",
               }}
             >
               <div
@@ -372,7 +394,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                 background: "#f9fafb",
                 border: "1px solid #e5e7eb",
                 borderRadius: "10px",
-                padding: "16px",
+                padding: "12px",
               }}
             >
               <div
@@ -402,7 +424,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                 background: "#f9fafb",
                 border: "1px solid #e5e7eb",
                 borderRadius: "10px",
-                padding: "16px",
+                padding: "12px",
               }}
             >
               <div
@@ -430,10 +452,10 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
         </section>
 
         {/* ITENS */}
-        <section style={{ padding: "30px 32px" }}>
+        <section style={{ padding: "22px 32px" }}>
           <h2
             style={{
-              margin: "0 0 20px",
+              margin: "0 0 14px",
               fontSize: "20px",
             }}
           >
@@ -471,7 +493,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                     <th
                       style={{
                         textAlign: "left",
-                        padding: "14px 16px",
+                        padding: "10px 16px",
                         borderBottom: "1px solid #e5e7eb",
                         fontSize: "13px",
                         color: "#4b5563",
@@ -483,7 +505,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                     <th
                       style={{
                         textAlign: "center",
-                        padding: "14px 16px",
+                        padding: "10px 16px",
                         borderBottom: "1px solid #e5e7eb",
                         fontSize: "13px",
                         color: "#4b5563",
@@ -495,7 +517,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                     <th
                       style={{
                         textAlign: "right",
-                        padding: "14px 16px",
+                        padding: "10px 16px",
                         borderBottom: "1px solid #e5e7eb",
                         fontSize: "13px",
                         color: "#4b5563",
@@ -507,7 +529,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                     <th
                       style={{
                         textAlign: "right",
-                        padding: "14px 16px",
+                        padding: "10px 16px",
                         borderBottom: "1px solid #e5e7eb",
                         fontSize: "13px",
                         color: "#4b5563",
@@ -523,7 +545,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                     <tr key={item.id}>
                       <td
                         style={{
-                          padding: "16px",
+                          padding: "12px",
                           borderBottom: "1px solid #f1f1f1",
                           fontWeight: "500",
                         }}
@@ -536,7 +558,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                       <td
                         style={{
                           textAlign: "center",
-                          padding: "16px",
+                          padding: "12px",
                           borderBottom: "1px solid #f1f1f1",
                         }}
                       >
@@ -546,7 +568,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                       <td
                         style={{
                           textAlign: "right",
-                          padding: "16px",
+                          padding: "12px",
                           borderBottom: "1px solid #f1f1f1",
                         }}
                       >
@@ -556,7 +578,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                       <td
                         style={{
                           textAlign: "right",
-                          padding: "16px",
+                          padding: "12px",
                           borderBottom: "1px solid #f1f1f1",
                           fontWeight: "bold",
                         }}
@@ -572,14 +594,14 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
         </section>
 
         {/* RESUMO FINANCEIRO */}
-        <section style={{ padding: "0 32px 32px" }}>
+        <section style={{ padding: "0 32px 24px" }}>
           <div
             style={{
               maxWidth: "400px",
               marginLeft: "auto",
               border: "1px solid #e5e7eb",
               borderRadius: "12px",
-              padding: "20px",
+              padding: "16px",
               background: "#f8fafc",
             }}
           >
@@ -587,7 +609,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                marginBottom: "12px",
+                marginBottom: "8px",
                 color: "#4b5563",
               }}
             >
@@ -602,7 +624,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                paddingBottom: "15px",
+                paddingBottom: "10px",
                 borderBottom: "1px solid #e5e7eb",
                 color: "#4b5563",
               }}
@@ -619,7 +641,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                paddingTop: "16px",
+                paddingTop: "12px",
               }}
             >
               <span
@@ -646,11 +668,11 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
 
         {/* OBSERVAÇÕES */}
         {orcamento.observacoes && (
-          <section style={{ padding: "0 32px 32px" }}>
+          <section style={{ padding: "0 32px 24px" }}>
             <h2
               style={{
                 fontSize: "18px",
-                margin: "0 0 12px",
+                margin: "0 0 8px",
               }}
             >
               Observações
@@ -661,7 +683,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
                 background: "#f9fafb",
                 border: "1px solid #e5e7eb",
                 borderRadius: "10px",
-                padding: "16px",
+                padding: "12px",
                 color: "#4b5563",
                 lineHeight: 1.6,
                 whiteSpace: "pre-wrap",
@@ -675,7 +697,7 @@ export default function OrcamentoPublicoClient({ token }: { token: string }) {
         {/* RODAPÉ */}
         <footer
           style={{
-            padding: "22px 32px",
+            padding: "16px 32px",
             background: "#f9fafb",
             borderTop: "1px solid #e5e7eb",
             textAlign: "center",
