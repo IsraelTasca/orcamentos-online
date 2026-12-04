@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabase'
 
 type Empresa = {
   id: string
+  tipo_pessoa: 'PF' | 'PJ'
   nome: string
   responsavel: string | null
   cpf_cnpj: string | null
@@ -86,6 +87,7 @@ const estilos = {
 export default function EmpresaPage() {
   const [empresa, setEmpresa] = useState<Empresa | null>(null)
 
+  const [tipoPessoa, setTipoPessoa] = useState<'PF' | 'PJ'>('PJ')
   const [nome, setNome] = useState('')
   const [responsavel, setResponsavel] = useState('')
   const [cpfCnpj, setCpfCnpj] = useState('')
@@ -125,7 +127,7 @@ export default function EmpresaPage() {
     } = await supabase
       .from('empresas')
       .select(
-        'id, nome, responsavel, cpf_cnpj, whatsapp, email, endereco, logo_url'
+        'id, tipo_pessoa, nome, responsavel, cpf_cnpj, whatsapp, email, endereco, logo_url'
       )
       .eq('usuario_id', user.id)
       .maybeSingle()
@@ -148,6 +150,7 @@ export default function EmpresaPage() {
 
     setEmpresa(empresaData)
 
+    setTipoPessoa(empresaData.tipo_pessoa ?? 'PJ')
     setNome(empresaData.nome)
     setResponsavel(empresaData.responsavel ?? '')
     setCpfCnpj(empresaData.cpf_cnpj ?? '')
@@ -212,6 +215,7 @@ export default function EmpresaPage() {
     }
 
     const dadosEmpresa = {
+      tipo_pessoa: tipoPessoa,
       nome: nome.trim(),
       responsavel: responsavel.trim() || null,
       cpf_cnpj: cpfCnpj.trim() || null,
@@ -284,7 +288,7 @@ export default function EmpresaPage() {
           ...dadosEmpresa,
         })
         .select(
-          'id, nome, responsavel, cpf_cnpj, whatsapp, email, endereco, logo_url'
+          'id, tipo_pessoa, nome, responsavel, cpf_cnpj, whatsapp, email, endereco, logo_url'
         )
         .single()
 
@@ -620,9 +624,84 @@ export default function EmpresaPage() {
           </div>
 
           <div className="empresa-grade">
+            <div className="empresa-coluna-completa">
+              <label style={estilos.rotulo}>
+                Tipo de cadastro *
+              </label>
+
+              <div
+                role="radiogroup"
+                aria-label="Tipo de cadastro"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '22px',
+                }}
+              >
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '9px',
+                    margin: 0,
+                    color: '#334155',
+                    fontSize: '14px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="tipoPessoa"
+                    value="PF"
+                    checked={tipoPessoa === 'PF'}
+                    onChange={() => setTipoPessoa('PF')}
+                    style={{
+                      width: '18px',
+                      height: '18px',
+                      margin: 0,
+                      accentColor: '#2563eb',
+                      cursor: 'pointer',
+                    }}
+                  />
+                  Pessoa Física (CPF)
+                </label>
+
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '9px',
+                    margin: 0,
+                    color: '#334155',
+                    fontSize: '14px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="tipoPessoa"
+                    value="PJ"
+                    checked={tipoPessoa === 'PJ'}
+                    onChange={() => setTipoPessoa('PJ')}
+                    style={{
+                      width: '18px',
+                      height: '18px',
+                      margin: 0,
+                      accentColor: '#2563eb',
+                      cursor: 'pointer',
+                    }}
+                  />
+                  Pessoa Jurídica (CNPJ)
+                </label>
+              </div>
+            </div>
+
             <div>
               <label style={estilos.rotulo}>
-                Nome da empresa *
+                {tipoPessoa === 'PF' ? 'Nome profissional *' : 'Nome da empresa *'}
               </label>
 
               <input
@@ -654,13 +733,13 @@ export default function EmpresaPage() {
 
             <div>
               <label style={estilos.rotulo}>
-                CPF / CNPJ
+                {tipoPessoa === 'PF' ? 'CPF' : 'CNPJ'}
               </label>
 
               <input
                 className="empresa-campo"
                 type="text"
-                placeholder="Documento da empresa"
+                placeholder={tipoPessoa === 'PF' ? '000.000.000-00' : '00.000.000/0000-00'}
                 value={cpfCnpj}
                 onChange={(e) =>
                   setCpfCnpj(e.target.value)
