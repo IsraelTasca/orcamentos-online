@@ -336,6 +336,7 @@ def obter_cliente_supabase_autenticado(
             )
 
         email = claims.get("email")
+        auth_time = claims.get("auth_time")
 
         print("USUÁRIO IDENTIFICADO:")
         print("ID:", usuario_id)
@@ -351,7 +352,8 @@ def obter_cliente_supabase_autenticado(
             cliente_usuario,
             {
                 "id": usuario_id,
-                "email": email
+                "email": email,
+                "auth_time": auth_time
             }
         )
 
@@ -396,6 +398,307 @@ class AtualizarOrcamento(BaseModel):
     desconto: float = Field(default=0, ge=0)
     validade: Optional[str] = None
     observacoes: Optional[str] = None
+
+
+class ConfirmarExclusaoConta(BaseModel):
+    confirmacao: str = Field(min_length=1, max_length=50)
+
+
+# ============================================================
+# EXCLUSÃO DA CONTA DO USUÁRIO
+# ============================================================
+
+CONFIRMACAO_EXCLUSAO_CONTA = "EXCLUIR MINHA CONTA"
+
+
+def verificar_e_cancelar_assinaturas_usuario(usuario_id: str):
+    """Confere todas as assinaturas das empresas do usuário no Mercado Pago.
+
+    Um status local 'abandoned' não é considerado prova de cancelamento remoto.
+    A exclusão só continua quando cada assinatura é confirmada como inexistente
+    ou em estado terminal no Mercado Pago.
+    """
+    if not supabase_admin:
+        raise HTTPException(
+            status_code=503,
+            detail="SUPABASE_SECRET_KEY não está configurada no backend.",
+        )
+
+    try:
+        empresas = (
+            supabase_admin.table("empresas")
+            .select("id")
+            .eq("usuario_id", usuario_id)
+            .execute()
+        ).data or []
+    except Exception as erro:
+        print("ERRO AO CONSULTAR EMPRESAS PARA EXCLUSÃO:", str(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível verificar os dados da conta.",
+        )
+
+    empresa_ids = [empresa["id"] for empresa in empresas if empresa.get("id")]
+    if not empresa_ids:
+        return
+
+    try:
+        assinaturas = (
+            supabase_admin.table("assinaturas")
+            .select("id, empresa_id, provedor, status, referencia_externa, mercadopago_assinatura_id")
+            .in_("empresa_id", empresa_ids)
+            .execute()
+        ).data or []
+    except Exception as erro:
+        print("ERRO AO CONSULTAR ASSINATURAS PARA EXCLUSÃO:", str(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível verificar as assinaturas da conta.",
+        )
+
+    if not assinaturas:
+        return
+
+    if not mercado_pago_access_token:
+        raise HTTPException(
+            status_code=503,
+            detail="Não foi possível verificar as assinaturas porque o Mercado Pago não está configurado no backend.",
+        )
+
+    status_terminais = {"cancelled", "canceled", "expired", "rejected"}
+    status_cancelaveis = {"authorized", "pending", "paused"}
+
+    for registro in assinaturas:
+        provedor = str(registro.get("provedor") or "").lower()
+        if provedor != "mercado_pago":
+            raise HTTPException(
+                status_code=409,
+                detail="Existe uma assinatura vinculada a outro provedor. É necessária uma verificação antes de excluir a conta.",
+            )
+
+        mp_id = registro.get("mercadopago_assinatura_id")
+        referencia = registro.get("referencia_externa")
+
+        # A referência externa vincula o registro local ao Mercado Pago.
+        # Sem ela, não é seguro cancelar um objeto remoto usando apenas um ID.
+        if not referencia:
+            raise HTTPException(
+                status_code=409,
+                detail="Existe um registro de assinatura sem referência externa. É necessária uma verificação manual antes de excluir a conta.",
+            )
+
+        # Se a criação foi interrompida antes de salvar o ID, pesquisa pela
+        # referência externa única. Uma falha na busca nunca é tratada como ausência.
+        if not mp_id and referencia:
+            caminho_busca = "/preapproval/search?" + urllib.parse.urlencode({"q": str(referencia)})
+            try:
+                resultado_busca = requisicao_mercado_pago("GET", caminho_busca)
+            except HTTPException as erro:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Não foi possível verificar uma contratação pendente no Mercado Pago. A conta não foi excluída.",
+                ) from erro
+
+            correspondencias = [
+                item for item in (resultado_busca.get("results") or [])
+                if str(item.get("external_reference", "")) == str(referencia)
+            ]
+            if len(correspondencias) > 1:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Foi encontrada mais de uma assinatura para a mesma referência no Mercado Pago. A conta não foi excluída.",
+                )
+            if correspondencias:
+                mp_id = correspondencias[0].get("id")
+
+        # Uma busca sem resultados não é prova suficiente para uma exclusão
+        # irreversível. Se não houver ID recuperável, exigimos conferência manual.
+        if not mp_id:
+            raise HTTPException(
+                status_code=409,
+                detail="Não foi possível confirmar a situação de uma assinatura no Mercado Pago. A conta não foi excluída; é necessária uma verificação manual.",
+            )
+
+        try:
+            assinatura_mp = requisicao_mercado_pago(
+                "GET", f"/preapproval/{urllib.parse.quote(str(mp_id), safe='')}"
+            )
+        except HTTPException as erro:
+            if erro.status_code == 404:
+                # O Mercado Pago confirmou que esse ID não existe.
+                continue
+            raise HTTPException(
+                status_code=503,
+                detail="Não foi possível consultar uma assinatura no Mercado Pago. A conta não foi excluída.",
+            ) from erro
+
+        referencia_mp = assinatura_mp.get("external_reference")
+        if referencia and str(referencia_mp or "") != str(referencia):
+            raise HTTPException(
+                status_code=409,
+                detail="Uma assinatura encontrada no Mercado Pago não corresponde à referência do banco. A conta não foi excluída.",
+            )
+
+        status_mp = str(assinatura_mp.get("status") or "").lower()
+        if status_mp in status_terminais:
+            continue
+
+        if status_mp not in status_cancelaveis:
+            raise HTTPException(
+                status_code=409,
+                detail="O Mercado Pago retornou um estado de assinatura que exige análise manual. A conta não foi excluída.",
+            )
+
+        try:
+            requisicao_mercado_pago(
+                "PUT",
+                f"/preapproval/{urllib.parse.quote(str(mp_id), safe='')}",
+                {"status": "canceled"},
+            )
+            confirmacao_mp = requisicao_mercado_pago(
+                "GET", f"/preapproval/{urllib.parse.quote(str(mp_id), safe='')}"
+            )
+        except HTTPException as erro:
+            raise HTTPException(
+                status_code=503,
+                detail="Não foi possível confirmar o cancelamento de uma assinatura no Mercado Pago. A conta não foi excluída.",
+            ) from erro
+
+        status_confirmado = str(confirmacao_mp.get("status") or "").lower()
+        if status_confirmado not in {"cancelled", "canceled"}:
+            raise HTTPException(
+                status_code=409,
+                detail="O Mercado Pago não confirmou o cancelamento de uma assinatura. A conta não foi excluída.",
+            )
+
+
+def listar_arquivos_storage_recursivamente(bucket, pasta: str) -> List[str]:
+    """Lista arquivos dentro da pasta do usuário, incluindo subpastas."""
+    arquivos = []
+    try:
+        objetos = bucket.list(pasta) or []
+    except Exception as erro:
+        print("ERRO AO LISTAR ARQUIVOS DO STORAGE:", str(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível listar os arquivos da conta.",
+        )
+
+    for objeto in objetos:
+        nome = objeto.get("name")
+        if not nome:
+            continue
+        caminho = f"{pasta}/{nome}" if pasta else nome
+        eh_pasta = objeto.get("id") is None and objeto.get("metadata") is None
+        if eh_pasta:
+            arquivos.extend(listar_arquivos_storage_recursivamente(bucket, caminho))
+        else:
+            arquivos.append(caminho)
+    return arquivos
+
+
+def remover_arquivos_storage_usuario(usuario_id: str):
+    """Remove somente os objetos armazenados na pasta pertencente ao usuário."""
+    if not supabase_admin:
+        raise HTTPException(
+            status_code=503,
+            detail="SUPABASE_SECRET_KEY não está configurada no backend.",
+        )
+
+    try:
+        bucket = supabase_admin.storage.from_("logos")
+        caminhos = listar_arquivos_storage_recursivamente(bucket, usuario_id)
+        if caminhos:
+            bucket.remove(caminhos)
+    except HTTPException:
+        raise
+    except Exception as erro:
+        print("ERRO AO REMOVER ARQUIVOS DO STORAGE:", str(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível remover os arquivos da conta. Tente novamente; os dados da conta ainda não foram removidos do Auth.",
+        )
+
+
+@app.delete("/conta/minha")
+def excluir_minha_conta(
+    dados: ConfirmarExclusaoConta,
+    autenticacao=Depends(obter_cliente_supabase_autenticado),
+):
+    """Exclui os dados da conta autenticada após confirmação explícita.
+
+    A função SQL chamada nesta rota precisa ser criada previamente no Supabase.
+    A limpeza relacional é transacional; Storage e Auth são etapas separadas e
+    podem ser repetidas caso uma etapa posterior falhe.
+    """
+    if dados.confirmacao.strip().upper() != CONFIRMACAO_EXCLUSAO_CONTA:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Para confirmar, informe exatamente: {CONFIRMACAO_EXCLUSAO_CONTA}",
+        )
+
+    if not supabase_admin:
+        raise HTTPException(
+            status_code=503,
+            detail="SUPABASE_SECRET_KEY não está configurada no backend.",
+        )
+
+    _, usuario = autenticacao
+    usuario_id = usuario["id"]
+
+    # Exige autenticação recente antes de uma operação irreversível.
+    # O frontend deverá reautenticar e enviar o novo JWT.
+    auth_time = usuario.get("auth_time")
+    try:
+        auth_timestamp = float(auth_time)
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=401,
+            detail="Não foi possível confirmar uma autenticação recente. Entre novamente na sua conta antes de excluí-la.",
+        )
+
+    agora_timestamp = datetime.now(timezone.utc).timestamp()
+    if auth_timestamp > agora_timestamp + 60 or agora_timestamp - auth_timestamp > 300:
+        raise HTTPException(
+            status_code=401,
+            detail="Por segurança, entre novamente na sua conta antes de solicitar a exclusão.",
+        )
+
+    # Primeiro garante que nenhuma assinatura remota continue cobrando.
+    verificar_e_cancelar_assinaturas_usuario(usuario_id)
+
+    # A função SQL apaga somente os registros associados ao usuário informado,
+    # dentro de uma única transação PostgreSQL.
+    try:
+        supabase_admin.rpc(
+            "excluir_dados_conta",
+            {"p_usuario_id": usuario_id},
+        ).execute()
+    except Exception as erro:
+        print("ERRO NA LIMPEZA TRANSACIONAL DA CONTA:", str(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível concluir a remoção dos dados da conta. Nenhuma exclusão do usuário no Auth foi realizada.",
+        )
+
+    # Removemos Storage depois da limpeza relacional. Se falhar, o Auth permanece
+    # e a operação pode ser repetida com a mesma sessão.
+    remover_arquivos_storage_usuario(usuario_id)
+
+    # O Auth é removido por último. A chave administrativa nunca sai do backend.
+    try:
+        supabase_admin.auth.admin.delete_user(usuario_id)
+    except Exception as erro:
+        print("ERRO AO EXCLUIR USUÁRIO DO SUPABASE AUTH:", str(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Os dados da empresa foram removidos, mas não foi possível concluir a exclusão do acesso. Entre em contato com o suporte para finalizar a operação.",
+        )
+
+    return {
+        "mensagem": "Sua conta e os dados associados foram excluídos com sucesso.",
+        "conta_excluida": True,
+    }
 
 
 # ============================================================

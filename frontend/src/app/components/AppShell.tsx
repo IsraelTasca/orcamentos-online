@@ -35,6 +35,11 @@ const links = [
     simbolo: "⌂",
   },
   {
+    nome: "Minha conta",
+    caminho: "/conta",
+    simbolo: "◎",
+  },
+  {
     nome: "Meu plano",
     caminho: "/plano",
     simbolo: "♛",
