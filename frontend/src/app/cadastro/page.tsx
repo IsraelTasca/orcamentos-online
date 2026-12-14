@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '../../../lib/supabase'
 
@@ -15,6 +15,27 @@ export default function Cadastro() {
   const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false)
   const [aceiteLegal, setAceiteLegal] = useState(false)
   const [tipoMensagem, setTipoMensagem] = useState<'erro' | 'info' | 'sucesso'>('info')
+  const [documentoAberto, setDocumentoAberto] = useState<'termos' | 'privacidade' | null>(null)
+
+  useEffect(() => {
+    if (!documentoAberto) return
+
+    const overflowAnterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function tratarTecla(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setDocumentoAberto(null)
+      }
+    }
+
+    window.addEventListener('keydown', tratarTecla)
+
+    return () => {
+      document.body.style.overflow = overflowAnterior
+      window.removeEventListener('keydown', tratarTecla)
+    }
+  }, [documentoAberto])
 
   async function cadastrar() {
     if (!nome.trim() || !email.trim() || !senha || !confirmarSenha) {
@@ -392,13 +413,23 @@ export default function Cadastro() {
                 />
                 <label htmlFor="cadastro-aceite-legal">
                   Li e aceito os{' '}
-                  <Link href="/termos" target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb', textDecoration: 'underline', fontWeight: 600 }}>
+                  <button
+                    type="button"
+                    onClick={() => setDocumentoAberto('termos')}
+                    disabled={carregando}
+                    className="cadastro-legal-link"
+                  >
                     Termos de Uso
-                  </Link>{' '}
+                  </button>{' '}
                   e a{' '}
-                  <Link href="/privacidade" target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb', textDecoration: 'underline', fontWeight: 600 }}>
+                  <button
+                    type="button"
+                    onClick={() => setDocumentoAberto('privacidade')}
+                    disabled={carregando}
+                    className="cadastro-legal-link"
+                  >
                     Política de Privacidade
-                  </Link>.
+                  </button>.
                 </label>
               </div>
 
@@ -459,6 +490,152 @@ export default function Cadastro() {
           </footer>
         </section>
       </section>
+
+      {documentoAberto && (
+        <div
+          className="cadastro-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setDocumentoAberto(null)
+            }
+          }}
+        >
+          <section
+            className="cadastro-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cadastro-modal-titulo"
+          >
+            <header className="cadastro-modal-header">
+              <h2 id="cadastro-modal-titulo">
+                {documentoAberto === 'termos' ? 'Termos de Uso' : 'Política de Privacidade'}
+              </h2>
+              <button
+                type="button"
+                className="cadastro-modal-close"
+                onClick={() => setDocumentoAberto(null)}
+                aria-label="Fechar documento"
+                title="Fechar documento"
+              >
+                ×
+              </button>
+            </header>
+
+            <iframe
+              key={documentoAberto}
+              className="cadastro-modal-frame"
+              src={documentoAberto === 'termos' ? '/termos' : '/privacidade'}
+              title={documentoAberto === 'termos' ? 'Termos de Uso' : 'Política de Privacidade'}
+            />
+          </section>
+        </div>
+      )}
+
+      <style jsx>{`
+        .cadastro-legal-link {
+          display: inline;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          color: #2563eb;
+          text-decoration: underline;
+          font: inherit;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .cadastro-legal-link:disabled {
+          cursor: not-allowed;
+          opacity: 0.6;
+        }
+
+        .cadastro-modal-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 10000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: rgba(15, 23, 42, 0.68);
+        }
+
+        .cadastro-modal {
+          display: flex;
+          flex-direction: column;
+          width: min(920px, 100%);
+          height: min(900px, 92vh);
+          overflow: hidden;
+          border: 1px solid #dbe3ef;
+          border-radius: 16px;
+          background: #fff;
+          box-shadow: 0 24px 70px rgba(15, 23, 42, 0.3);
+        }
+
+        .cadastro-modal-header {
+          display: flex;
+          flex: 0 0 auto;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 14px 20px;
+          border-bottom: 1px solid #e2e8f0;
+          background: #fff;
+        }
+
+        .cadastro-modal-header h2 {
+          margin: 0;
+          color: #172033;
+          font-size: 17px;
+          font-weight: 700;
+        }
+
+        .cadastro-modal-close {
+          display: grid;
+          flex: 0 0 36px;
+          width: 36px;
+          height: 36px;
+          place-items: center;
+          border: 0;
+          border-radius: 9px;
+          background: #f1f5f9;
+          color: #334155;
+          font-size: 27px;
+          line-height: 1;
+          cursor: pointer;
+        }
+
+        .cadastro-modal-close:hover {
+          background: #e2e8f0;
+        }
+
+        .cadastro-modal-frame {
+          display: block;
+          flex: 1 1 auto;
+          width: 100%;
+          min-height: 0;
+          border: 0;
+          background: #f5f8fd;
+        }
+
+        @media (max-width: 600px) {
+          .cadastro-modal-overlay {
+            padding: 0;
+          }
+
+          .cadastro-modal {
+            width: 100%;
+            height: 100%;
+            max-height: 100dvh;
+            border: 0;
+            border-radius: 0;
+          }
+
+          .cadastro-modal-header {
+            padding: 12px 16px;
+          }
+        }
+      `}</style>
     </main>
   )
 }

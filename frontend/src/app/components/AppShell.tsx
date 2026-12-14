@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type ReactNode } from "react";
@@ -65,7 +66,11 @@ export default function AppShell({ children }: AppShellProps) {
     pathname === "/cadastro" ||
     pathname.startsWith("/cadastro/") ||
     pathname === "/orcamento" ||
-    pathname.startsWith("/orcamento/");
+    pathname.startsWith("/orcamento/") ||
+    pathname === "/termos" ||
+    pathname.startsWith("/termos/") ||
+    pathname === "/privacidade" ||
+    pathname.startsWith("/privacidade/");
 
   async function sair() {
     if (saindo) return;
@@ -183,6 +188,7 @@ export default function AppShell({ children }: AppShellProps) {
             <span />
             <span />
           </button>
+
           <div className="app-topbar-info">
             <span className="app-topbar-label">ÁREA DA EMPRESA</span>
             <span className="app-topbar-title">Painel de gestão</span>
