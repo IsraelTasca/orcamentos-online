@@ -212,58 +212,6 @@ export default function OrcamentosPage() {
     setCarregando(false)
   }
 
-  async function testarAutenticacao() {
-    setMensagem('Testando autenticação...')
-
-    try {
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession()
-
-      if (sessionError || !session) {
-        setMensagem(
-          'Não foi possível obter a sessão do usuário.'
-        )
-        return
-      }
-
-      const resposta = await fetch(
-        `${API_URL}/teste-autenticacao`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
-          },
-        }
-      )
-
-      const dados = await resposta.json()
-
-      if (!resposta.ok) {
-        console.error(dados)
-
-        setMensagem(
-          `Erro na autenticação: ${
-            dados.detail ?? 'Erro desconhecido.'
-          }`
-        )
-
-        return
-      }
-
-      setMensagem(
-        `Autenticação funcionando! Usuário identificado: ${dados.email}`
-      )
-    } catch (erro) {
-      console.error(erro)
-
-      setMensagem(
-        'Não foi possível conectar ao backend.'
-      )
-    }
-  }
-
   function adicionarItem() {
     setMensagem('')
 
@@ -810,55 +758,6 @@ export default function OrcamentosPage() {
           <span>{mensagem}</span>
         </div>
       )}
-
-      {/* TESTE DE AUTENTICAÇÃO */}
-      <section
-        style={{
-          ...estilos.cartao,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '20px',
-          flexWrap: 'wrap',
-          marginBottom: '22px',
-          background: '#f8fafc',
-        }}
-      >
-        <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              flexShrink: 0,
-              display: 'grid',
-              placeItems: 'center',
-              borderRadius: '12px',
-              background: '#e0e7ff',
-              color: '#3730a3',
-              fontSize: '20px',
-            }}
-          >
-            ↔
-          </div>
-
-          <div>
-            <h2 style={estilos.tituloSecao}>
-              Teste de conexão
-            </h2>
-            <p style={estilos.descricaoSecao}>
-              Verifique se o FastAPI consegue identificar o usuário conectado.
-            </p>
-          </div>
-        </div>
-
-        <button
-          className="orcamento-botao"
-          onClick={testarAutenticacao}
-          style={estilos.botaoSecundario}
-        >
-          Testar autenticação
-        </button>
-      </section>
 
       <div style={{ display: 'grid', gap: '22px' }}>
         {/* CLIENTE */}
