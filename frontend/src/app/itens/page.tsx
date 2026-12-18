@@ -506,8 +506,8 @@ export default function ItensPage() {
 
         .itens-lista {
           display: grid;
-          gap: 14px;
-          margin-top: 20px;
+          gap: 10px;
+          margin-top: 16px;
         }
 
         .itens-grade-formulario {
@@ -1054,7 +1054,7 @@ export default function ItensPage() {
                 className="itens-cartao"
                 style={{
                   ...estilos.cartao,
-                  padding: '22px',
+                  padding: '14px 18px',
                   opacity: item.ativo ? 1 : 0.72,
                 }}
               >
@@ -1062,34 +1062,34 @@ export default function ItensPage() {
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    gap: '20px',
+                    alignItems: 'center',
+                    gap: '16px',
                     flexWrap: 'wrap',
                   }}
                 >
                   <div
                     style={{
                       display: 'flex',
-                      gap: '14px',
+                      gap: '11px',
                       flex: 1,
                       minWidth: 0,
                     }}
                   >
                     <div
                       style={{
-                        width: '48px',
-                        height: '48px',
+                        width: '38px',
+                        height: '38px',
                         flexShrink: 0,
                         display: 'grid',
                         placeItems: 'center',
-                        borderRadius: '13px',
+                        borderRadius: '11px',
                         background: item.ativo
                           ? '#eff6ff'
                           : '#f1f5f9',
                         color: item.ativo
                           ? '#2563eb'
                           : '#64748b',
-                        fontSize: '21px',
+                        fontSize: '18px',
                       }}
                     >
                       ▦
@@ -1100,16 +1100,16 @@ export default function ItensPage() {
                         style={{
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '10px',
+                          gap: '8px',
                           flexWrap: 'wrap',
-                          marginBottom: '10px',
+                          marginBottom: '4px',
                         }}
                       >
                         <h3
                           style={{
                             margin: 0,
                             color: '#172033',
-                            fontSize: '16px',
+                            fontSize: '15px',
                             fontWeight: 750,
                             overflowWrap: 'anywhere',
                           }}
@@ -1122,7 +1122,7 @@ export default function ItensPage() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '6px',
-                            padding: '5px 9px',
+                            padding: '4px 8px',
                             borderRadius: '20px',
                             background: item.ativo
                               ? '#f0fdf4'
@@ -1151,10 +1151,10 @@ export default function ItensPage() {
                       {item.descricao && (
                         <p
                           style={{
-                            margin: '0 0 12px',
+                            margin: '4px 0 7px',
                             color: '#64748b',
-                            fontSize: '13px',
-                            lineHeight: 1.6,
+                            fontSize: '12px',
+                            lineHeight: 1.4,
                             overflowWrap: 'anywhere',
                           }}
                         >
@@ -1175,7 +1175,7 @@ export default function ItensPage() {
                         {item.codigo && (
                           <span
                             style={{
-                              padding: '6px 9px',
+                              padding: '4px 7px',
                               border: '1px solid #e2e8f0',
                               borderRadius: '7px',
                               background: '#f8fafc',
@@ -1193,13 +1193,13 @@ export default function ItensPage() {
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'flex-end',
-                      gap: '14px',
+                      gap: '8px',
                     }}
                   >
                     <div style={{ textAlign: 'right' }}>
                       <p
                         style={{
-                          margin: '0 0 5px',
+                          margin: '0 0 2px',
                           color: '#64748b',
                           fontSize: '12px',
                         }}
@@ -1210,8 +1210,8 @@ export default function ItensPage() {
                       <strong
                         style={{
                           color: '#1d4ed8',
-                          fontSize: '23px',
-                          letterSpacing: '-0.5px',
+                          fontSize: '19px',
+                          letterSpacing: '-0.4px',
                           whiteSpace: 'nowrap',
                         }}
                       >
@@ -1233,7 +1233,7 @@ export default function ItensPage() {
                         onClick={() => editarItem(item)}
                         style={{
                           ...estilos.botaoSecundario,
-                          padding: '9px 13px',
+                          padding: '7px 10px',
                         }}
                       >
                         ✎ Editar
@@ -1243,7 +1243,7 @@ export default function ItensPage() {
                         className="itens-botao"
                         onClick={() => alternarStatus(item)}
                         style={{
-                          padding: '9px 13px',
+                          padding: '7px 10px',
                           border: `1px solid ${
                             item.ativo ? '#fecaca' : '#bbf7d0'
                           }`,
