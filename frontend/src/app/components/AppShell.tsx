@@ -65,6 +65,8 @@ export default function AppShell({ children }: AppShellProps) {
     pathname.startsWith("/login/") ||
     pathname === "/cadastro" ||
     pathname.startsWith("/cadastro/") ||
+    pathname === "/recuperar-senha" ||
+    pathname === "/redefinir-senha" ||
     pathname === "/orcamento" ||
     pathname.startsWith("/orcamento/") ||
     pathname === "/termos" ||

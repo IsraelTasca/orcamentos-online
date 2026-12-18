@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState } from 'react'
@@ -192,8 +193,30 @@ export default function Login() {
               </div>
 
               <div className="login-field">
-                <div className="login-label-row">
+                <div
+                  className="login-label-row"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    width: '100%',
+                  }}
+                >
                   <label htmlFor="login-senha">Senha</label>
+
+                  <Link
+                    href="/recuperar-senha"
+                    style={{
+                      color: '#2563eb',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      whiteSpace: 'nowrap',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    Esqueceu sua senha?
+                  </Link>
                 </div>
 
                 <div className="login-input-wrap">
