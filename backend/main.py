@@ -46,6 +46,7 @@ mercado_pago_public_key = os.getenv("MERCADO_PAGO_PUBLIC_KEY")
 mercado_pago_webhook_secret = os.getenv("MERCADO_PAGO_WEBHOOK_SECRET")
 mercado_pago_webhook_url = os.getenv("MERCADO_PAGO_WEBHOOK_URL")
 app_frontend_url = os.getenv("APP_FRONTEND_URL", "http://localhost:3000").rstrip("/")
+admin_user_id = os.getenv("ADMIN_USER_ID", "").strip()
 
 # IDs dos planos já cadastrados no Supabase. Podem ser sobrescritos no .env.
 plano_gratuito_id = os.getenv(
@@ -372,6 +373,42 @@ def obter_cliente_supabase_autenticado(
             status_code=401,
             detail="Token inválido ou expirado."
         )
+
+
+# ============================================================
+# AUTORIZAÇÃO ADMINISTRATIVA
+# ============================================================
+
+def exigir_admin(
+    autenticacao=Depends(obter_cliente_supabase_autenticado)
+):
+    """Permite acesso administrativo somente ao UUID configurado no backend."""
+    if not admin_user_id:
+        raise HTTPException(
+            status_code=503,
+            detail="ADMIN_USER_ID não está configurado no backend."
+        )
+
+    _, usuario = autenticacao
+
+    if usuario["id"] != admin_user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Acesso restrito ao administrador."
+        )
+
+    return usuario
+
+
+@app.get("/admin/verificar-acesso")
+def verificar_acesso_admin(
+    usuario=Depends(exigir_admin)
+):
+    """Confirma que a sessão autenticada pertence ao administrador autorizado."""
+    return {
+        "autorizado": True,
+        "mensagem": "Acesso administrativo autorizado."
+    }
 
 
 # ============================================================
@@ -2192,3 +2229,167 @@ def webhook_mercado_pago(
         raise HTTPException(status_code=500, detail="Não foi possível atualizar o plano da empresa.")
 
     return {"recebido": True, "status_assinatura": status_local}
+
+# ============================================================
+# RESUMO DO PAINEL ADMINISTRATIVO
+# ============================================================
+
+@app.get("/admin/resumo")
+def obter_resumo_admin(
+    periodo: int = 30,
+    usuario=Depends(exigir_admin)
+):
+    """Retorna indicadores administrativos usando consultas privilegiadas,
+    sempre protegidas pela validação do administrador.
+    """
+    if not supabase_admin:
+        raise HTTPException(
+            status_code=503,
+            detail="SUPABASE_SECRET_KEY não está configurada no backend."
+        )
+
+    if periodo not in {7, 30, 90, 365}:
+        raise HTTPException(
+            status_code=400,
+            detail="Período inválido. Utilize 7, 30, 90 ou 365 dias."
+        )
+
+    agora = datetime.now(timezone.utc)
+    inicio_periodo = (agora - timedelta(days=periodo)).isoformat()
+
+    try:
+        # Planos cadastrados: usamos os IDs e nomes reais do banco.
+        resposta_planos = (
+            supabase_admin.table("planos")
+            .select("id, nome, preco")
+            .execute()
+        )
+        planos = resposta_planos.data or []
+        nomes_planos = {
+            str(plano["id"]): plano.get("nome") or "Sem nome"
+            for plano in planos
+        }
+
+        # Total de empresas e empresas criadas no período.
+        total_empresas = (
+            supabase_admin.table("empresas")
+            .select("id", count="exact", head=True)
+            .execute()
+        ).count or 0
+
+        novos_cadastros = (
+            supabase_admin.table("empresas")
+            .select("id", count="exact", head=True)
+            .gte("created_at", inicio_periodo)
+            .execute()
+        ).count or 0
+
+        # Contagem por plano considera o plano atual da empresa.
+        empresas_por_plano = {}
+        for plano in planos:
+            plano_id = str(plano["id"])
+            quantidade = (
+                supabase_admin.table("empresas")
+                .select("id", count="exact", head=True)
+                .eq("plano_id", plano["id"])
+                .execute()
+            ).count or 0
+            empresas_por_plano[plano.get("nome") or "Sem nome"] = quantidade
+
+        # Situação das assinaturas: abandoned não é pendência ativa nem cancelamento.
+        status_assinaturas = {}
+        for status in ["authorized", "pending", "paused", "canceled", "expired", "rejected"]:
+            quantidade = (
+                supabase_admin.table("assinaturas")
+                .select("id", count="exact", head=True)
+                .eq("status", status)
+                .execute()
+            ).count or 0
+            status_assinaturas[status] = quantidade
+
+        # Para receita, considera somente uma assinatura autorizada por empresa,
+        # vinculada ao plano que a empresa possui atualmente.
+        empresas_planos = (
+            supabase_admin.table("empresas")
+            .select("id, plano_id")
+            .limit(10000)
+            .execute()
+        ).data or []
+
+        plano_atual_por_empresa = {
+            str(empresa["id"]): str(empresa["plano_id"])
+            for empresa in empresas_planos
+            if empresa.get("id") and empresa.get("plano_id")
+        }
+
+        assinaturas_autorizadas = (
+            supabase_admin.table("assinaturas")
+            .select("empresa_id, plano_id, valor_mensal, created_at")
+            .eq("status", "authorized")
+            .order("created_at", desc=True)
+            .limit(10000)
+            .execute()
+        ).data or []
+
+        receita_mensal = 0.0
+        empresas_com_receita = set()
+        for assinatura in assinaturas_autorizadas:
+            empresa_id = str(assinatura.get("empresa_id") or "")
+            plano_id = str(assinatura.get("plano_id") or "")
+
+            if not empresa_id or empresa_id in empresas_com_receita:
+                continue
+
+            if plano_atual_por_empresa.get(empresa_id) != plano_id:
+                continue
+
+            empresas_com_receita.add(empresa_id)
+            receita_mensal += float(assinatura.get("valor_mensal") or 0)
+
+        # Últimos dez cadastros, com o nome do plano atual.
+        ultimas_empresas = (
+            supabase_admin.table("empresas")
+            .select("id, nome, responsavel, email, plano_id, created_at")
+            .order("created_at", desc=True)
+            .limit(10)
+            .execute()
+        ).data or []
+
+        ultimos_cadastros = []
+        for empresa in ultimas_empresas:
+            plano_id = str(empresa.get("plano_id") or "")
+            ultimos_cadastros.append({
+                "empresa": empresa.get("nome") or "Não informado",
+                "responsavel": empresa.get("responsavel") or "Não informado",
+                "email": empresa.get("email") or "",
+                "plano": nomes_planos.get(plano_id, "Plano não identificado"),
+                "data_cadastro": empresa.get("created_at")
+            })
+
+        return {
+            "periodo_dias": periodo,
+            "total_empresas": total_empresas,
+            "novos_cadastros": novos_cadastros,
+            "empresas_por_plano": empresas_por_plano,
+            "assinaturas": {
+                "ativas": status_assinaturas["authorized"],
+                "pendentes": status_assinaturas["pending"],
+                "pausadas": status_assinaturas["paused"],
+                "canceladas": (
+                    status_assinaturas["canceled"]
+                    + status_assinaturas["expired"]
+                    + status_assinaturas["rejected"]
+                )
+            },
+            "receita_mensal": round(receita_mensal, 2),
+            "ultimos_cadastros": ultimos_cadastros
+        }
+
+    except HTTPException:
+        raise
+    except Exception as erro:
+        print("ERRO AO GERAR RESUMO ADMINISTRATIVO:", str(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível carregar os indicadores administrativos."
+        )

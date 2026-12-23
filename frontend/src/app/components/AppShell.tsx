@@ -72,7 +72,9 @@ export default function AppShell({ children }: AppShellProps) {
     pathname === "/termos" ||
     pathname.startsWith("/termos/") ||
     pathname === "/privacidade" ||
-    pathname.startsWith("/privacidade/");
+    pathname.startsWith("/privacidade/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/");
 
   async function sair() {
     if (saindo) return;

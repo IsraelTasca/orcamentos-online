@@ -1,5 +1,4 @@
-
-'use client'
+'use client';
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -40,19 +39,62 @@ export default function Login() {
       setMensagem('Login realizado! Verificando acesso...')
 
       const {
-        data: { user },
-        error: erroUsuario,
-      } = await supabase.auth.getUser()
+        data: { session },
+        error: erroSessao,
+      } = await supabase.auth.getSession()
 
-      if (erroUsuario || !user) {
+      if (erroSessao || !session?.access_token) {
         await supabase.auth.signOut()
-        setMensagem('Não foi possível identificar o usuário.')
+        setMensagem('Não foi possível validar a sessão do usuário.')
         return
       }
 
-      // O acesso ao painel não depende mais de uma empresa cadastrada.
-      // As páginas que precisam de empresa orientarão o usuário a cadastrá-la.
-      router.replace('/orcamentos')
+      // Confirma no backend se a conta pertence ao administrador autorizado.
+      // A decisão é feita pelo UUID validado no backend, nunca pelo e-mail.
+      const apiUrl = (
+        process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+      ).replace(/\/$/, '')
+
+      let respostaAdmin: Response
+
+      try {
+        respostaAdmin = await fetch(
+          `${apiUrl}/admin/verificar-acesso`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            cache: 'no-store',
+          }
+        )
+      } catch {
+        setMensagem(
+          'Login realizado, mas não foi possível verificar o tipo de acesso. Tente novamente.'
+        )
+        return
+      }
+
+      if (respostaAdmin.status === 200) {
+        router.replace('/admin')
+        return
+      }
+
+      if (respostaAdmin.status === 403) {
+        // Usuários comuns continuam para a área normal do sistema.
+        router.replace('/orcamentos')
+        return
+      }
+
+      if (respostaAdmin.status === 401) {
+        await supabase.auth.signOut()
+        setMensagem('Sua sessão não pôde ser validada. Entre novamente.')
+        return
+      }
+
+      setMensagem(
+        'Login realizado, mas houve um problema ao verificar o acesso. Tente novamente.'
+      )
     } catch {
       setMensagem('Ocorreu um erro inesperado ao tentar entrar.')
     } finally {
