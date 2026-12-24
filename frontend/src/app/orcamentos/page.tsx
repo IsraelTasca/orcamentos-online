@@ -33,14 +33,14 @@ const estilos = {
   pagina: {
     maxWidth: '1200px',
     margin: '0 auto',
-    padding: '32px 24px 56px',
+    padding: '24px 20px 36px',
     color: '#172033',
   } as React.CSSProperties,
   cartao: {
     background: '#ffffff',
     border: '1px solid #e2e8f0',
     borderRadius: '16px',
-    padding: '24px',
+    padding: '18px',
     boxShadow: '0 4px 16px rgba(15, 23, 42, 0.035)',
     minWidth: 0,
   } as React.CSSProperties,
@@ -51,7 +51,7 @@ const estilos = {
     color: '#172033',
   } as React.CSSProperties,
   descricaoSecao: {
-    margin: '7px 0 0',
+    margin: '4px 0 0',
     fontSize: '13px',
     lineHeight: 1.6,
     color: '#64748b',
@@ -64,13 +64,13 @@ const estilos = {
     borderRadius: '10px',
     background: '#ffffff',
     color: '#172033',
-    padding: '12px 14px',
+    padding: '10px 12px',
     fontSize: '14px',
     outlineColor: '#2563eb',
   } as React.CSSProperties,
   rotulo: {
     display: 'block',
-    marginBottom: '8px',
+    marginBottom: '6px',
     color: '#334155',
     fontSize: '13px',
     fontWeight: 600,
@@ -80,7 +80,7 @@ const estilos = {
     borderRadius: '10px',
     background: '#2563eb',
     color: '#ffffff',
-    padding: '12px 20px',
+    padding: '10px 16px',
     fontSize: '14px',
     fontWeight: 700,
     cursor: 'pointer',
@@ -99,7 +99,7 @@ const estilos = {
   grade: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-    gap: '20px',
+    gap: '14px',
     alignItems: 'start',
   } as React.CSSProperties,
 }
@@ -510,7 +510,7 @@ export default function OrcamentosPage() {
               display: 'grid',
               placeItems: 'center',
               fontSize: '22px',
-              marginBottom: '18px',
+              marginBottom: '12px',
             }}
           >
             …
@@ -630,8 +630,14 @@ export default function OrcamentosPage() {
         .orcamento-adicionar {
           display: grid;
           grid-template-columns: minmax(0, 2fr) minmax(110px, .7fr) auto;
-          gap: 12px;
-          align-items: center;
+          gap: 10px;
+          align-items: end;
+        }
+        .orcamento-informacoes {
+          display: grid;
+          grid-template-columns: minmax(200px, .7fr) minmax(0, 2fr);
+          gap: 14px;
+          align-items: start;
         }
         @media (max-width: 760px) {
           .orcamento-linha {
@@ -641,6 +647,9 @@ export default function OrcamentosPage() {
             grid-column: 1 / -1;
           }
           .orcamento-adicionar {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .orcamento-informacoes {
             grid-template-columns: minmax(0, 1fr);
           }
           .orcamento-adicionar button {
@@ -664,7 +673,7 @@ export default function OrcamentosPage() {
           alignItems: 'center',
           gap: '20px',
           flexWrap: 'wrap',
-          marginBottom: '28px',
+          marginBottom: '20px',
         }}
       >
         <div>
@@ -743,7 +752,7 @@ export default function OrcamentosPage() {
             display: 'flex',
             alignItems: 'flex-start',
             gap: '12px',
-            marginBottom: '22px',
+            marginBottom: '14px',
             padding: '15px 18px',
             border: '1px solid #bfdbfe',
             borderRadius: '12px',
@@ -759,7 +768,7 @@ export default function OrcamentosPage() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gap: '22px' }}>
+      <div style={{ display: 'grid', gap: '14px' }}>
         {/* CLIENTE */}
         <section style={estilos.cartao}>
           <div
@@ -767,7 +776,7 @@ export default function OrcamentosPage() {
               display: 'flex',
               alignItems: 'flex-start',
               gap: '14px',
-              marginBottom: '22px',
+              marginBottom: '14px',
             }}
           >
             <div
@@ -842,7 +851,7 @@ export default function OrcamentosPage() {
               display: 'flex',
               alignItems: 'flex-start',
               gap: '14px',
-              marginBottom: '22px',
+              marginBottom: '14px',
             }}
           >
             <div
@@ -961,7 +970,7 @@ export default function OrcamentosPage() {
           {itensOrcamento.length === 0 ? (
             <div
               style={{
-                padding: '36px 20px',
+                padding: '18px 16px',
                 border: '1px dashed #cbd5e1',
                 borderRadius: '12px',
                 background: '#f8fafc',
@@ -970,11 +979,11 @@ export default function OrcamentosPage() {
             >
               <div
                 style={{
-                  width: '48px',
-                  height: '48px',
+                  width: '36px',
+                  height: '36px',
                   display: 'grid',
                   placeItems: 'center',
-                  margin: '0 auto 14px',
+                  margin: '0 auto 10px',
                   borderRadius: '14px',
                   background: '#e2e8f0',
                   color: '#64748b',
@@ -996,7 +1005,7 @@ export default function OrcamentosPage() {
 
               <p
                 style={{
-                  margin: '7px 0 0',
+                  margin: '4px 0 0',
                   color: '#64748b',
                   fontSize: '13px',
                 }}
@@ -1010,7 +1019,7 @@ export default function OrcamentosPage() {
                 <div
                   key={item.id}
                   style={{
-                    padding: '18px',
+                    padding: '14px',
                     border: '1px solid #e2e8f0',
                     borderRadius: '12px',
                     background: '#ffffff',
@@ -1021,7 +1030,7 @@ export default function OrcamentosPage() {
                       display: 'flex',
                       alignItems: 'flex-start',
                       gap: '12px',
-                      marginBottom: '18px',
+                      marginBottom: '12px',
                     }}
                   >
                     <div
@@ -1170,7 +1179,7 @@ export default function OrcamentosPage() {
               display: 'flex',
               alignItems: 'flex-start',
               gap: '14px',
-              marginBottom: '22px',
+              marginBottom: '14px',
             }}
           >
             <div
@@ -1226,7 +1235,7 @@ export default function OrcamentosPage() {
 
             <div
               style={{
-                padding: '18px',
+                padding: '14px',
                 border: '1px solid #e2e8f0',
                 borderRadius: '12px',
                 background: '#f8fafc',
@@ -1303,7 +1312,7 @@ export default function OrcamentosPage() {
               display: 'flex',
               alignItems: 'flex-start',
               gap: '14px',
-              marginBottom: '22px',
+              marginBottom: '14px',
             }}
           >
             <div
@@ -1332,7 +1341,7 @@ export default function OrcamentosPage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gap: '20px' }}>
+          <div className="orcamento-informacoes">
             <div>
               <label style={estilos.rotulo}>
                 Validade do orçamento
@@ -1361,7 +1370,7 @@ export default function OrcamentosPage() {
                 onChange={(e) =>
                   setObservacoes(e.target.value)
                 }
-                rows={4}
+                rows={2}
                 placeholder="Observações do orçamento..."
                 style={{
                   ...estilos.campo,
@@ -1377,7 +1386,7 @@ export default function OrcamentosPage() {
         <section
           style={{
             borderRadius: '18px',
-            padding: '26px',
+            padding: '20px',
             background: 'linear-gradient(135deg, #172554 0%, #1d4ed8 100%)',
             color: '#ffffff',
             boxShadow: '0 12px 30px rgba(37, 99, 235, 0.18)',
@@ -1390,7 +1399,7 @@ export default function OrcamentosPage() {
               alignItems: 'flex-start',
               gap: '20px',
               flexWrap: 'wrap',
-              marginBottom: '24px',
+              marginBottom: '16px',
             }}
           >
             <div>
@@ -1450,12 +1459,12 @@ export default function OrcamentosPage() {
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
               gap: '12px',
-              marginBottom: '24px',
+              marginBottom: '16px',
             }}
           >
             <div
               style={{
-                padding: '16px',
+                padding: '12px',
                 borderRadius: '12px',
                 background: 'rgba(255,255,255,0.09)',
                 border: '1px solid rgba(255,255,255,0.12)',
@@ -1488,7 +1497,7 @@ export default function OrcamentosPage() {
 
             <div
               style={{
-                padding: '16px',
+                padding: '12px',
                 borderRadius: '12px',
                 background: 'rgba(255,255,255,0.09)',
                 border: '1px solid rgba(255,255,255,0.12)',
@@ -1510,7 +1519,7 @@ export default function OrcamentosPage() {
 
             <div
               style={{
-                padding: '16px',
+                padding: '12px',
                 borderRadius: '12px',
                 background: 'rgba(255,255,255,0.09)',
                 border: '1px solid rgba(255,255,255,0.12)',
@@ -1544,7 +1553,7 @@ export default function OrcamentosPage() {
               width: '100%',
               border: 'none',
               borderRadius: '11px',
-              padding: '16px 22px',
+              padding: '12px 18px',
               background: salvando ? '#bfdbfe' : '#ffffff',
               color: '#1d4ed8',
               fontSize: '15px',
@@ -1560,7 +1569,7 @@ export default function OrcamentosPage() {
 
           <p
             style={{
-              margin: '13px 0 0',
+              margin: '9px 0 0',
               textAlign: 'center',
               color: '#dbeafe',
               fontSize: '12px',
