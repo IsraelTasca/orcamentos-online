@@ -448,6 +448,7 @@ export default function EmpresaPage() {
           background: #f8fbff;
           color: #1d4ed8;
           font-size: 13px;
+          cursor: pointer;
         }
 
         .empresa-preview {
