@@ -19,7 +19,7 @@ const estilos = {
   pagina: {
     maxWidth: '1200px',
     margin: '0 auto',
-    padding: '32px 24px 56px',
+    padding: '24px 20px 40px',
     color: '#172033',
     boxSizing: 'border-box',
   } as React.CSSProperties,
@@ -28,7 +28,7 @@ const estilos = {
     background: '#ffffff',
     border: '1px solid #e2e8f0',
     borderRadius: '16px',
-    padding: '24px',
+    padding: '18px',
     boxShadow: '0 4px 16px rgba(15, 23, 42, 0.035)',
     minWidth: 0,
   } as React.CSSProperties,
@@ -41,7 +41,7 @@ const estilos = {
   } as React.CSSProperties,
 
   descricao: {
-    margin: '7px 0 0',
+    margin: '5px 0 0',
     color: '#64748b',
     fontSize: '14px',
     lineHeight: 1.6,
@@ -49,7 +49,7 @@ const estilos = {
 
   rotulo: {
     display: 'block',
-    marginBottom: '8px',
+    marginBottom: '6px',
     color: '#334155',
     fontSize: '13px',
     fontWeight: 600,
@@ -59,7 +59,7 @@ const estilos = {
     width: '100%',
     minWidth: 0,
     boxSizing: 'border-box',
-    padding: '12px 14px',
+    padding: '10px 12px',
     border: '1px solid #dbe3ef',
     borderRadius: '10px',
     background: '#ffffff',
@@ -73,7 +73,7 @@ const estilos = {
     alignItems: 'center',
     justifyContent: 'center',
     gap: '8px',
-    padding: '12px 20px',
+    padding: '10px 16px',
     border: 'none',
     borderRadius: '10px',
     background: '#2563eb',
@@ -88,7 +88,7 @@ const estilos = {
     alignItems: 'center',
     justifyContent: 'center',
     gap: '8px',
-    padding: '11px 16px',
+    padding: '9px 14px',
     border: '1px solid #dbe3ef',
     borderRadius: '10px',
     background: '#ffffff',
@@ -407,7 +407,7 @@ export default function ClientesPage() {
             ...estilos.cartao,
             maxWidth: '720px',
             margin: '48px auto',
-            padding: '42px 28px',
+            padding: '32px 24px',
             textAlign: 'center',
           }}
         >
@@ -496,7 +496,7 @@ export default function ClientesPage() {
 
         .clientes-lista {
           display: grid;
-          gap: 14px;
+          gap: 10px;
           margin-top: 20px;
         }
 
@@ -529,11 +529,11 @@ export default function ClientesPage() {
           }
 
           .clientes-pagina {
-            padding: 24px 16px 40px !important;
+            padding: 20px 14px 32px !important;
           }
 
           .clientes-cartao-principal {
-            padding: 18px !important;
+            padding: 14px !important;
           }
 
           .clientes-acoes {
@@ -554,7 +554,7 @@ export default function ClientesPage() {
           alignItems: 'center',
           gap: '20px',
           flexWrap: 'wrap',
-          marginBottom: '28px',
+          marginBottom: '20px',
         }}
       >
         <div>
@@ -605,7 +605,7 @@ export default function ClientesPage() {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            padding: '12px 16px',
+            padding: '10px 14px',
             border: '1px solid #dbeafe',
             borderRadius: '12px',
             background: '#eff6ff',
@@ -627,8 +627,8 @@ export default function ClientesPage() {
             display: 'flex',
             alignItems: 'flex-start',
             gap: '12px',
-            marginBottom: '22px',
-            padding: '15px 18px',
+            marginBottom: '16px',
+            padding: '12px 14px',
             border: '1px solid #bfdbfe',
             borderRadius: '12px',
             background: '#eff6ff',
@@ -648,8 +648,8 @@ export default function ClientesPage() {
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
-          gap: '16px',
-          marginBottom: '24px',
+          gap: '12px',
+          marginBottom: '18px',
         }}
       >
         <div
@@ -657,7 +657,7 @@ export default function ClientesPage() {
             ...estilos.cartao,
             display: 'flex',
             alignItems: 'center',
-            gap: '16px',
+            gap: '12px',
           }}
         >
           <div
@@ -706,7 +706,7 @@ export default function ClientesPage() {
             ...estilos.cartao,
             display: 'flex',
             alignItems: 'center',
-            gap: '16px',
+            gap: '12px',
           }}
         >
           <div
@@ -756,15 +756,15 @@ export default function ClientesPage() {
         className="clientes-cartao-principal"
         style={{
           ...estilos.cartao,
-          marginBottom: '28px',
+          marginBottom: '20px',
         }}
       >
         <div
           style={{
             display: 'flex',
             alignItems: 'flex-start',
-            gap: '14px',
-            marginBottom: '8px',
+            gap: '10px',
+            marginBottom: '6px',
           }}
         >
           <div
@@ -882,7 +882,7 @@ export default function ClientesPage() {
               placeholder="Informações adicionais sobre o cliente..."
               value={observacoes}
               onChange={(e) => setObservacoes(e.target.value)}
-              rows={4}
+              rows={3}
               style={{
                 ...estilos.campo,
                 resize: 'vertical',
@@ -897,7 +897,7 @@ export default function ClientesPage() {
             display: 'flex',
             gap: '10px',
             flexWrap: 'wrap',
-            marginTop: '24px',
+            marginTop: '18px',
             paddingTop: '20px',
             borderTop: '1px solid #e2e8f0',
           }}
@@ -943,7 +943,7 @@ export default function ClientesPage() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: '16px',
+            gap: '12px',
             flexWrap: 'wrap',
           }}
         >
@@ -977,7 +977,7 @@ export default function ClientesPage() {
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap', marginTop: '20px', marginBottom: '16px', padding: '18px', border: '1px solid #e2e8f0', borderRadius: '14px', background: '#f8fafc' }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap', marginTop: '14px', marginBottom: '16px', padding: '14px', border: '1px solid #e2e8f0', borderRadius: '14px', background: '#f8fafc' }}>
           <div style={{ flex: '1 1 280px' }}>
             <label style={estilos.rotulo}>Buscar cliente</label>
             <input className="clientes-campo" type="text" placeholder="Nome do cliente..." value={busca} onChange={(e) => setBusca(e.target.value)} style={estilos.campo} />
@@ -992,8 +992,8 @@ export default function ClientesPage() {
           <div
             style={{
               ...estilos.cartao,
-              marginTop: '20px',
-              padding: '44px 24px',
+              marginTop: '14px',
+              padding: '30px 20px',
               textAlign: 'center',
               background: '#f8fafc',
               borderStyle: 'dashed',
@@ -1047,7 +1047,7 @@ export default function ClientesPage() {
                 style={{
                   ...estilos.cartao,
                   opacity: cliente.ativo ? 1 : 0.72,
-                  padding: '22px',
+                  padding: '16px',
                 }}
               >
                 <div
@@ -1062,7 +1062,7 @@ export default function ClientesPage() {
                   <div
                     style={{
                       display: 'flex',
-                      gap: '14px',
+                      gap: '10px',
                       flex: 1,
                       minWidth: 0,
                     }}
@@ -1095,7 +1095,7 @@ export default function ClientesPage() {
                           alignItems: 'center',
                           gap: '10px',
                           flexWrap: 'wrap',
-                          marginBottom: '12px',
+                          marginBottom: '8px',
                         }}
                       >
                         <h3
@@ -1216,8 +1216,8 @@ export default function ClientesPage() {
                       {cliente.observacoes && (
                         <div
                           style={{
-                            marginTop: '16px',
-                            padding: '12px 14px',
+                            marginTop: '12px',
+                            padding: '10px 12px',
                             borderRadius: '10px',
                             background: '#f8fafc',
                             border: '1px solid #e2e8f0',

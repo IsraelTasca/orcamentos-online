@@ -17,7 +17,7 @@ const estilos = {
   pagina: {
     maxWidth: '1200px',
     margin: '0 auto',
-    padding: '32px 24px 56px',
+    padding: '24px 20px 40px',
     color: '#172033',
     boxSizing: 'border-box',
   } as React.CSSProperties,
@@ -26,7 +26,7 @@ const estilos = {
     background: '#ffffff',
     border: '1px solid #e2e8f0',
     borderRadius: '16px',
-    padding: '24px',
+    padding: '18px',
     boxShadow: '0 4px 16px rgba(15, 23, 42, 0.035)',
     minWidth: 0,
   } as React.CSSProperties,
@@ -39,7 +39,7 @@ const estilos = {
   } as React.CSSProperties,
 
   descricao: {
-    margin: '7px 0 0',
+    margin: '5px 0 0',
     color: '#64748b',
     fontSize: '14px',
     lineHeight: 1.6,
@@ -47,7 +47,7 @@ const estilos = {
 
   rotulo: {
     display: 'block',
-    marginBottom: '8px',
+    marginBottom: '6px',
     color: '#334155',
     fontSize: '13px',
     fontWeight: 600,
@@ -57,7 +57,7 @@ const estilos = {
     width: '100%',
     minWidth: 0,
     boxSizing: 'border-box',
-    padding: '12px 14px',
+    padding: '10px 12px',
     border: '1px solid #dbe3ef',
     borderRadius: '10px',
     background: '#ffffff',
@@ -71,7 +71,7 @@ const estilos = {
     alignItems: 'center',
     justifyContent: 'center',
     gap: '8px',
-    padding: '12px 20px',
+    padding: '10px 16px',
     border: 'none',
     borderRadius: '10px',
     background: '#2563eb',
@@ -86,7 +86,7 @@ const estilos = {
     alignItems: 'center',
     justifyContent: 'center',
     gap: '8px',
-    padding: '10px 15px',
+    padding: '8px 12px',
     border: '1px solid #dbe3ef',
     borderRadius: '10px',
     background: '#ffffff',
@@ -546,8 +546,15 @@ export default function ItensPage() {
             padding: 18px !important;
           }
 
-          .itens-acoes {
+          .itens-info-direita {
             width: 100%;
+            justify-content: space-between;
+            flex-wrap: wrap;
+          }
+
+          .itens-acoes {
+            flex: 1;
+            justify-content: flex-end;
           }
 
           .itens-acoes button {
@@ -658,8 +665,8 @@ export default function ItensPage() {
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
-          gap: '16px',
-          marginBottom: '24px',
+          gap: '12px',
+          marginBottom: '18px',
         }}
       >
         <div
@@ -861,39 +868,19 @@ export default function ItensPage() {
               Valor (R$) *
             </label>
 
-            <div style={{ position: 'relative' }}>
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '14px',
-                  transform: 'translateY(-50%)',
-                  color: '#64748b',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  pointerEvents: 'none',
-                }}
-              >
-                R$
-              </span>
-
-              <input
-                className="itens-campo"
-                type="text"
-                inputMode="decimal"
-                placeholder="0,00"
-                value={valor}
-                onChange={(e) => setValor(e.target.value)}
-                style={{
-                  ...estilos.campo,
-                  paddingLeft: '42px',
-                }}
-              />
-            </div>
+            <input
+              className="itens-campo"
+              type="text"
+              inputMode="decimal"
+              placeholder="0,00"
+              value={valor}
+              onChange={(e) => setValor(e.target.value)}
+              style={estilos.campo}
+            />
 
             <p
               style={{
-                margin: '7px 0 0',
+                margin: '5px 0 0',
                 color: '#64748b',
                 fontSize: '12px',
               }}
@@ -988,7 +975,7 @@ export default function ItensPage() {
           </span>
         </div>
 
-        <div style={{ ...estilos.cartao, marginTop: '20px', padding: '18px', background: '#fbfcfe' }}>
+        <div style={{ ...estilos.cartao, marginTop: '14px', padding: '14px', background: '#fbfcfe' }}>
           <label style={estilos.rotulo}>Buscar item por nome ou código</label>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             <input className="itens-campo" type="text" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou código do produto/serviço..." style={{ ...estilos.campo, flex: '1 1 260px' }} />
@@ -1003,7 +990,7 @@ export default function ItensPage() {
             style={{
               ...estilos.cartao,
               marginTop: '20px',
-              padding: '44px 24px',
+              padding: '30px 20px',
               textAlign: 'center',
               background: '#f8fafc',
               borderStyle: 'dashed',
@@ -1054,7 +1041,7 @@ export default function ItensPage() {
                 className="itens-cartao"
                 style={{
                   ...estilos.cartao,
-                  padding: '14px 18px',
+                  padding: '10px 14px',
                   opacity: item.ativo ? 1 : 0.72,
                 }}
               >
@@ -1189,11 +1176,13 @@ export default function ItensPage() {
                   </div>
 
                   <div
+                    className="itens-info-direita"
                     style={{
                       display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'flex-end',
-                      gap: '8px',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: '12px',
+                      flexShrink: 0,
                     }}
                   >
                     <div style={{ textAlign: 'right' }}>
@@ -1233,7 +1222,7 @@ export default function ItensPage() {
                         onClick={() => editarItem(item)}
                         style={{
                           ...estilos.botaoSecundario,
-                          padding: '7px 10px',
+                          padding: '6px 9px',
                         }}
                       >
                         ✎ Editar
@@ -1243,7 +1232,7 @@ export default function ItensPage() {
                         className="itens-botao"
                         onClick={() => alternarStatus(item)}
                         style={{
-                          padding: '7px 10px',
+                          padding: '6px 9px',
                           border: `1px solid ${
                             item.ativo ? '#fecaca' : '#bbf7d0'
                           }`,
